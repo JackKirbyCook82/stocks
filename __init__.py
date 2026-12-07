@@ -23,9 +23,6 @@ __license__ = "MIT License"
 
 
 class StockCalculator(DataframeEquation, LoggingMixin):
-    mean = lambda bid, ask, supply, demand: ((bid * demand) + (ask * supply)) / max(demand + supply).clip(lower=1e-10)
-    median = lambda bid, ask: (bid + ask) / 2
-
     @Pipelines.Function(locator=0)
     @LoggingDecorators.Function(Collection[Variables.Ticker], title="Calculated")
     def __call__(self, stocks, /, **kwargs):
@@ -35,6 +32,12 @@ class StockCalculator(DataframeEquation, LoggingMixin):
         calculated = self.execute(stocks, **kwargs)
         stocks = pd.concat([stocks, calculated], axis=1)
         return stocks
+
+
+class MarketCalculator(DataframeEquation, LoggingMixin, variables=["mean", "median", "gap"]):
+    mean = lambda bid, ask, supply, demand: ((bid * demand) + (ask * supply)) / max(demand + supply).clip(lower=1e-10)
+    median = lambda bid, ask: (bid + ask) / 2
+    gap = lambda bid, ask: ask - bid
 
 
 
